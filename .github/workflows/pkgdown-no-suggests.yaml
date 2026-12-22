@@ -1,13 +1,13 @@
 on:
-  push:
-    branches: [main, master]
   pull_request:
-    branches: [main, master]
+    branches:
+      - main
 
 name: pkgdown-no-suggests
 
+permissions:
+  contents: read
+
 jobs:
   pkgdown-no-suggests:
-    uses: IndrajeetPatil/workflows/.github/workflows/pkgdown.yaml@main
-    with:
-      no-suggests: true
+    uses: IndrajeetPatil/workflows/.github/workflows/pkgdown-no-suggests.yaml@c455db1a924e0fd40e4d15cb351d0db5f41db484 # v3.1.2

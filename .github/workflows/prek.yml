@@ -1,0 +1,19 @@
+name: prek
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# Distinct from the called workflow's own group, which would otherwise
+# deadlock with this one.
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  prek:
+    uses: IndrajeetPatil/workflows/.github/workflows/prek.yml@62b148128f153a9ee8d1c16237d894f2fe19ef28 # v3.2.0

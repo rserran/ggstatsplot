@@ -1,16 +1,22 @@
 on:
   push:
-    branches: [main, master]
+    branches:
+      - main
   pull_request:
-    branches: [main, master]
+    branches:
+      - main
   release:
-    types: [published]
+    types:
+      - published
   workflow_dispatch:
 
 name: pkgdown
 
+permissions:
+  contents: read
+
 jobs:
   pkgdown:
-    uses: IndrajeetPatil/workflows/.github/workflows/pkgdown.yaml@main
+    uses: IndrajeetPatil/workflows/.github/workflows/pkgdown.yaml@c455db1a924e0fd40e4d15cb351d0db5f41db484 # v3.1.2
     permissions:
-      contents: write
+      contents: write # Deploy built pkgdown site to the gh-pages branch

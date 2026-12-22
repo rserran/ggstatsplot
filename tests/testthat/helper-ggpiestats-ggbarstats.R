@@ -56,18 +56,37 @@ expect_custom_aesthetics_plot <- function(plot_fn) {
   )
 }
 
+# muffle only the expected warnings about statistics that could not be computed
+# for degenerate tables, so that any other warning still fails the test
+suppress_failed_stats <- function(expr) {
+  withCallingHandlers(
+    expr,
+    warning = function(w) {
+      if (
+        grepl(
+          "results are omitted from the plot",
+          conditionMessage(w),
+          fixed = TRUE
+        )
+      ) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
 # plots where `y` or `x` has a single level
 expect_dropped_levels_plots <- function(plot_fn) {
   set.seed(123)
   vdiffr::expect_doppelganger(
     title = "works with dropped levels",
-    fig = plot_fn(mtcars_automatic, cyl, am)
+    fig = suppress_failed_stats(plot_fn(mtcars_automatic, cyl, am))
   )
 
   set.seed(123)
   vdiffr::expect_doppelganger(
     title = "prop test fails with dropped levels",
-    fig = plot_fn(mtcars_automatic, am, cyl)
+    fig = suppress_failed_stats(plot_fn(mtcars_automatic, am, cyl))
   )
 }
 
@@ -88,50 +107,63 @@ expect_grouped_common_legend_plot <- function(grouped_plot_fn) {
   )
 }
 
+# every panel uses all levels of `x`, whether `x` is a symbol or a string
+expect_grouped_x_levels_kept <- function(grouped_plot_fn) {
+  levels_data <- data.frame(
+    g = rep(c("a", "b"), each = 6L),
+    x = c("p", "p", "q", "q", "r", "r", "q", "q", "r", "r", "r", "q"),
+    y = rep(c("u", "v"), 6L)
+  )
+  fill_levels <- function(p) {
+    lapply(1:2, function(i) {
+      ggplot2::ggplot_build(p[[i]])$plot$scales$get_scales("fill")$get_limits()
+    })
+  }
+  expected <- list(c("p", "q", "r"), c("p", "q", "r"))
+
+  for (x_arg in list(quote(x), "x")) {
+    p <- rlang::inject(grouped_plot_fn(
+      levels_data,
+      x = !!x_arg,
+      y = y,
+      grouping.var = g,
+      results.subtitle = FALSE,
+      proportion.test = FALSE
+    ))
+    expect_identical(fill_levels(p), expected)
+  }
+}
+
 # default plots for one-way, unpaired two-way, and paired two-way tables, with
 # and without `NA`s
 expect_default_contingency_plots <- function(plot_fn) {
-  set.seed(123)
-  vdiffr::expect_doppelganger(
-    title = "checking one-way table - without NA",
-    fig = plot_fn(mtcars, cyl, ratio = c(0.2, 0.2, 0.6))
-  )
-
-  set.seed(123)
-  vdiffr::expect_doppelganger(
-    title = "checking one-way table - with NA",
-    fig = plot_fn(ggplot2::msleep, vore)
-  )
-
-  set.seed(123)
-  vdiffr::expect_doppelganger(
-    title = "checking unpaired two-way table - without NA",
-    fig = plot_fn(mtcars, am, vs, ratio = c(0.4, 0.6))
-  )
-
-  set.seed(123)
-  vdiffr::expect_doppelganger(
-    title = "checking unpaired two-way table - with NA",
-    fig = plot_fn(ggplot2::msleep, conservation, vore)
-  )
-
-  set.seed(123)
-  vdiffr::expect_doppelganger(
-    title = "checking paired two-way table - without NA",
-    fig = plot_fn(
+  cases <- rlang::quos(
+    "checking one-way table - without NA" = plot_fn(
+      mtcars,
+      cyl,
+      ratio = c(0.2, 0.2, 0.6)
+    ),
+    "checking one-way table - with NA" = plot_fn(ggplot2::msleep, vore),
+    "checking unpaired two-way table - without NA" = plot_fn(
+      mtcars,
+      am,
+      vs,
+      ratio = c(0.4, 0.6)
+    ),
+    "checking unpaired two-way table - with NA" = plot_fn(
+      ggplot2::msleep,
+      conservation,
+      vore
+    ),
+    "checking paired two-way table - without NA" = plot_fn(
       survey_data,
       `1st survey`,
       `2nd survey`,
       counts = Counts,
       paired = TRUE,
       ratio = c(0.4, 0.6)
-    )
-  )
-
-  set.seed(123)
-  vdiffr::expect_doppelganger(
-    title = "checking paired two-way table - with NA",
-    fig = plot_fn(
+    ),
+    "checking paired two-way table - with NA" = plot_fn(
       survey_data_NA,
       `1st survey`,
       `2nd survey`,
@@ -139,6 +171,11 @@ expect_default_contingency_plots <- function(plot_fn) {
       paired = TRUE
     )
   )
+
+  purrr::iwalk(cases, function(plot_call, title) {
+    set.seed(123)
+    vdiffr::expect_doppelganger(title, rlang::eval_tidy(plot_call))
+  })
 }
 
 # the subtitle matches the `statsExpressions::contingency_table()` expression

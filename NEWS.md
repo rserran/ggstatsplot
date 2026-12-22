@@ -1,3 +1,16 @@
+# ggstatsplot 1.1.4.9000
+
+## MINOR CHANGES
+
+- Pairwise comparisons in `ggpiestats()` and `ggbarstats()` now use Pearson's
+  chi-squared tests instead of Fisher's exact tests, following
+  `{statsExpressions}`. Fisher's exact test failed for many moderately large
+  tables, so their pairwise comparisons were silently missing.
+
+- When a statistical test or other plot component fails, the plotting
+  functions now warn with the underlying error instead of silently omitting
+  the results from the plot (#1207).
+
 # ggstatsplot 1.1.4
 
 ## BUG FIXES
@@ -33,6 +46,12 @@
 - `gghistostats()` and `ggdotplotstats()` with a one-sided `alternative` now
   report a one-sided confidence interval for the effect size in the subtitle,
   matching the one-sided *p*-value. This fix comes from `{statsExpressions}`.
+
+- `grouped_ggbarstats()` and `grouped_ggpiestats()` now use the same levels of
+  `x` in every panel when `x` is supplied as a string, as they already did for
+  an unquoted column name. Previously, levels absent from a group were dropped
+  from its panel, so the same level could get a different fill color in
+  different panels.
 
 # ggstatsplot 1.1.3
 
@@ -710,7 +729,7 @@ read the `NEWS` for that package:
 
   - `ggpiestats` and `ggbarstats` don't support returning dataframes. See FAQ
     vignette on how to get these dataframes:
-    <https://www.indrapatil.com/ggstatsplot/articles/web_only/faq.html#faq-1>
+    <https://www.indrapatil.com/ggstatsplot/articles/web_only/faq.html#extract-stats>
 
   - `ggpiestats` and `ggbarstats` were not supposed to support returning Bayes
     Factor for paired contingency table analysis, which is not supported in

@@ -1,10 +1,6 @@
-# grouped functions built without a `.pre` hook capture `.pre = NULL`, so
-# codetools reports `.pre(...)` as a call to an undefined global function
-utils::globalVariables(".pre")
-
 # nocov start
 .p_adjust_text <- function(method) {
-  recode(insight::format_capitalize(method), BH = "FDR", Fdr = "FDR")
+  if (method %in% c("BH", "fdr")) "FDR" else insight::format_capitalize(method)
 }
 # nocov end
 
@@ -37,7 +33,11 @@ utils::globalVariables(".pre")
 
 # nocov start
 #' @noRd
-.make_grouped_fn <- function(.fn, .pre = NULL, guides = "collect") {
+.make_grouped_fn <- function(
+  .fn,
+  .pre = \(data, ...) data,
+  guides = "collect"
+) {
   function(
     data,
     ...,
@@ -45,10 +45,7 @@ utils::globalVariables(".pre")
     plotgrid.args = list(),
     annotation.args = list()
   ) {
-    if (!is.null(.pre)) {
-      data <- .pre(data, ...)
-    }
-    .grouped_list(data, {{ grouping.var }}) |>
+    .grouped_list(.pre(data, ...), {{ grouping.var }}) |>
       purrr::pmap(.f = .fn, ...) |>
       combine_plots(plotgrid.args, annotation.args, guides = guides)
   }
@@ -76,12 +73,10 @@ utils::globalVariables(".pre")
 .grouped_list <- function(data, grouping.var) {
   data <- as_tibble(data) |> tidyr::drop_na({{ grouping.var }})
   grp_col <- pull(data, {{ grouping.var }})
-  grp_fct <- if (is.factor(grp_col)) {
-    grp_col
-  } else if (is.character(grp_col)) {
+  grp_fct <- if (is.character(grp_col)) {
     forcats::fct_inorder(grp_col)
   } else {
-    factor(grp_col)
+    as.factor(grp_col)
   }
   data <- mutate(data, {{ grouping.var }} := grp_fct) |>
     group_by({{ grouping.var }})
@@ -117,19 +112,31 @@ utils::globalVariables(".pre")
 #' @autoglobal
 #' @noRd
 .stabilize_x_factor <- function(data, x, ...) {
-  x <- enquo(x)
-  if (quo_is_symbol(x)) {
-    data <- mutate(data, !!x := factor(!!x, levels(as.factor(!!x))))
-  }
-  data
+  x <- ensym(x)
+  mutate(data, !!x := factor(!!x, levels(as.factor(!!x))))
 }
 
 
+# Errors become warnings, so the plot is still drawn without the failed
+# component. Use `.quiet = TRUE` only where the caller handles `NULL` itself.
 #' @noRd
-.eval_f <- purrr::possibly(
-  function(.f, ...) suppressWarnings(suppressMessages(exec(.f, ...))),
-  otherwise = NULL
-)
+.eval_f <- function(.f, ..., .quiet = FALSE) {
+  tryCatch(
+    suppressWarnings(suppressMessages(exec(.f, ...))),
+    # nocov start
+    # covered by tests; no example deliberately triggers a failure
+    error = function(e) {
+      if (!.quiet) {
+        rlang::warn(
+          "Computation failed, so its results are omitted from the plot.",
+          parent = e
+        )
+      }
+      NULL
+    }
+    # nocov end
+  )
+}
 
 
 #' @noRd

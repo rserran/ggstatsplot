@@ -1,16 +1,23 @@
 on:
-  workflow_run:
-    workflows: ["pkgdown"]
-    types: [completed]
-    branches: [main]
+  # Safe here: triggers only on branches: [main] and checks out gh-pages only
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows:
+      - "pkgdown"
+    types:
+      - completed
+    branches:
+      - main
 
 name: Deploy SEO and agentic discovery files
 
+permissions:
+  contents: read
+
 jobs:
-  deploy-seo-files:
+  seo-files:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    uses: IndrajeetPatil/workflows/.github/workflows/seo-files.yaml@main
+    uses: IndrajeetPatil/workflows/.github/workflows/seo-files.yaml@c455db1a924e0fd40e4d15cb351d0db5f41db484 # v3.1.2
     with:
       package-name: "ggstatsplot"
     permissions:
-      contents: write
+      contents: write # Push generated SEO and discovery files to the gh-pages branch

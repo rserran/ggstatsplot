@@ -6,6 +6,7 @@ README.html
 ^AGENTS\.md$
 ^API$
 ^CITATION\.cff$
+^CLAUDE\.md$
 ^CODE_OF_CONDUCT\.md$
 ^CONDUCT\.md$
 ^CRAN-SUBMISSION$
@@ -30,7 +31,10 @@ README.html
 ^\.github/workflows/pr-commands\.yaml$
 ^\.httr-oauth$
 ^\.lintr$
-^\.pre-commit-config\.yaml$
+^\.rumdl\.toml$
+^\.rumdl_cache$
+^\.ryl\.toml$
+^\.ryl_cache$
 ^\.travis\.yml$
 ^\cache$
 ^_pkgdown\.yaml$
@@ -38,8 +42,10 @@ README.html
 ^_typos\.toml$
 ^air\.toml$
 ^appveyor\.yml$
+^benchmarks$
 ^codecov\.yaml$
 ^codemeta\.json$
+^codspeed\.yml$
 ^cran-comments\.md$
 ^data-raw$
 ^doc$
@@ -50,9 +56,11 @@ README.html
 ^old/.
 ^paper.*$
 ^pkgdown$
+^prek\.toml$
 ^revdep$
 ^robots\.txt$
 ^tests/manual$
+^tombi\.toml$
 publication/*
 references.bib
 tests\^spelling

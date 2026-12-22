@@ -1,7 +1,7 @@
 Type: Package
 Package: ggstatsplot
 Title: 'ggplot2' Based Plots with Statistical Details
-Version: 1.1.4
+Version: 1.1.4.9000
 Authors@R:
     person("Indrajeet", "Patil", , "patilindrajeet.science@gmail.com", role = c("cre", "aut", "cph"),
            comment = c(ORCID = "0000-0003-1995-6531"))
@@ -24,23 +24,23 @@ Depends:
     R (>= 4.5.0)
 Imports:
     correlation (>= 0.8.8),
-    datawizard (>= 1.4.1),
+    datawizard (>= 1.5.0),
     dplyr (>= 1.2.1),
     forcats (>= 1.0.1),
     ggcorrplot (>= 0.3.0),
-    ggplot2 (>= 4.0.3),
+    ggplot2 (>= 4.0.5),
     ggrepel (>= 0.9.8),
     ggside (>= 0.4.1),
     ggsignif (>= 0.6.4),
     glue (>= 1.8.1),
-    insight (>= 1.7.0),
-    paletteer (>= 1.7.0),
-    parameters (>= 0.30.0),
+    insight (>= 1.8.0),
+    paletteer (>= 1.7.1),
+    parameters (>= 0.32.0),
     patchwork (>= 1.3.2),
-    performance (>= 0.19.0),
-    purrr (>= 1.2.2),
+    performance (>= 0.20.0),
+    purrr (>= 1.3.0),
     rlang (>= 1.3.0),
-    statsExpressions (>= 2.2.1),
+    statsExpressions (>= 2.2.2.9000),
     tidyr (>= 1.3.2),
     utils
 Suggests:
@@ -59,7 +59,7 @@ Suggests:
     rmarkdown (>= 2.32),
     rstantools (>= 2.7.1),
     stats,
-    survival (>= 3.8-12),
+    survival (>= 3.8-13),
     testthat (>= 3.3.2),
     tibble (>= 3.3.1),
     vdiffr (>= 1.0.9),
@@ -67,6 +67,8 @@ Suggests:
     WRS2 (>= 1.1-7)
 VignetteBuilder:
     knitr
+Remotes:
+    IndrajeetPatil/statsExpressions
 Config/Needs/check: anthonynorth/roxyglobals, any::patrick, any::vdiffr
 Config/roxygen2/version: 8.1.1
 Config/roxyglobals/unique: TRUE

@@ -71,6 +71,27 @@ test_that("labeling variables and expressions work as expected", {
   )
 })
 
+test_that("all points are labelled when `label.expression` is not supplied", {
+  df <- dplyr::filter(ggplot2::msleep, conservation == "lc")
+  p <- ggscatterstats(
+    data = df,
+    x = sleep_total,
+    y = sleep_cycle,
+    label.var = order,
+    marginal = FALSE,
+    results.subtitle = FALSE
+  )
+  label_layer <- which(vapply(
+    p$layers,
+    function(l) inherits(l$geom, "GeomLabelRepel"),
+    logical(1L)
+  ))
+  expect_shape(
+    ggplot2::layer_data(p, label_layer),
+    nrow = nrow(tidyr::drop_na(df, sleep_total, sleep_cycle))
+  )
+})
+
 # subtitle output ----------------------------------------------------------
 
 test_that("subtitle output - ggscatterstats", {
@@ -94,6 +115,17 @@ test_that("subtitle output - ggscatterstats", {
   )$expression[[1L]]
 
   expect_identical(p_sub, fun_sub)
+})
+
+test_that("failed statistics are reported instead of silently omitted", {
+  # a non-numeric `x` is dropped by `correlation()`, so the test fails
+  df <- data.frame(x = letters[1:10], y = c(1, 3, 2, 5, 4, 6, 8, 7, 9, 10))
+
+  p <- expect_warning(
+    ggscatterstats(df, x, y, bf.message = FALSE),
+    regexp = "results are omitted from the plot"
+  )
+  expect_null(extract_subtitle(p))
 })
 
 # marginal histogram bins and scales ----------------------------------------

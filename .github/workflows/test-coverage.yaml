@@ -1,8 +1,10 @@
 on:
   push:
-    branches: [main, master]
+    branches:
+      - main
   pull_request:
-    branches: [main, master]
+    branches:
+      - main
 
 name: test-coverage
 
@@ -11,7 +13,7 @@ permissions:
 
 jobs:
   test-coverage:
-    uses: IndrajeetPatil/workflows/.github/workflows/test-coverage.yaml@main
+    uses: IndrajeetPatil/workflows/.github/workflows/test-coverage.yaml@c455db1a924e0fd40e4d15cb351d0db5f41db484 # v3.1.2
     # Pass only the secret this workflow uses, not every repository secret.
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
